@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pehle Aap</title>
+<meta name="description" content="A dating app where you answer first. Working prototype with sample profiles.">
+<meta property="og:title" content="Pehle Aap">
+<meta property="og:description" content="A dating app where you answer first. Working prototype with sample profiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4c9c4,#151a3d);--ink:light-dark(#1b2255,#f8e3df);--soft:light-dark(#4a4672,#c3bcd9);--panel:light-dark(#fff8f5,#1f2650);--line:light-dark(#dfc4c8,#3b4378);--indigo:#232c6b;--red:light-dark(#c9281f,#ff7565);--redbg:#c9281f;--tint:light-dark(#fbe4e0,#2a3265)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:800;text-wrap:balance}h2{font-size:clamp(28px,4vw,38px)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:none}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+code,pre,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header .wrap{padding-block:26px 22px;display:grid;gap:6px}
+h1{font-size:clamp(34px,5vw,52px)}header p{max-width:62ch;color:var(--soft)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:48px}
+@media(min-width:660px){.stage{grid-template-columns:300px minmax(0,1fr)}}@media(min-width:900px){.stage{grid-template-columns:370px minmax(0,1fr)}}
+.phone{height:690px;width:100%;max-width:370px;margin:auto;background:#0f1330;border-radius:44px;padding:10px;box-shadow:0 18px 0 -8px #1b225533}
+.screen{height:100%;border-radius:35px;overflow:hidden;background:#fff8f5;color:#1b2255;color-scheme:light;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--ink:#1b2255;--soft:#4a4672;--line:#dfc4c8;--tint:#fbe4e0;--red:#c9281f}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 6px;font-weight:800;font-size:22px}
+.top button{font-size:15px;font-weight:600;padding:0 6px}
+.view{overflow-y:auto;padding:4px 14px 12px;position:relative}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.nav button{border-radius:0;min-height:54px;font-weight:600;color:var(--soft)}.nav [aria-current=true]{color:var(--red);box-shadow:inset 0 3px var(--red)}
+.card{height:calc(100% - 66px);min-height:440px;border-radius:22px;overflow:hidden;background:var(--indigo);color:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto;touch-action:pan-y;user-select:none;cursor:grab;position:relative}
+.card svg{width:100%;height:100%;display:block;pointer-events:none}
+.info{padding:12px 16px 14px;display:grid;gap:6px}.info h3{font-size:26px;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips span{padding:1px 9px;border-radius:20px;background:#ffffff24;font-size:14px}.chips .hit{background:#f4c9c4;color:#1b2255;font-weight:600}
+.score{position:absolute;top:12px;right:12px;background:#fff8f5;color:#1b2255;border-radius:20px;padding:3px 12px;font-weight:700}
+.act{display:grid;grid-template-columns:1fr .7fr 1fr;gap:8px;padding-top:12px}.act button{border:2px solid var(--indigo);border-radius:28px;min-height:52px;font-weight:700}.act .like,.fill{background:var(--redbg);border-color:var(--redbg)!important;color:#fff;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}
+.row svg{width:56px;height:56px;border-radius:50%;flex:none}.row b{display:block}.row small,.note{font-size:14px;color:var(--soft)}
+.empty{height:100%;display:grid;place-content:center;gap:12px;text-align:center;padding:20px}
+.q{background:var(--indigo);color:#fff;border-radius:18px;padding:16px;font-size:19px;font-weight:600;line-height:1.25}
+.b{width:fit-content;max-width:82%;padding:8px 13px;border-radius:16px;background:var(--tint);margin-top:8px;overflow-wrap:anywhere}.b.me{margin-inline-start:auto;background:var(--redbg);color:#fff}
+form{display:flex;gap:8px;margin-top:12px}form input{flex:1;min-height:46px;border:2px solid var(--indigo);border-radius:23px;padding:0 14px;background:#fff}form button{padding:0 16px;border-radius:23px}
+.fld{display:grid;gap:4px;margin-bottom:12px;font-weight:600}.fld select{min-height:46px;border:2px solid var(--indigo);border-radius:10px;padding:0 10px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:0}
+.toast{color:var(--red);font-weight:600;font-size:15px;min-height:22px;margin-top:10px}
+.match{position:absolute;inset:0;background:#c9281f;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;z-index:2}.match svg.k{width:250px;max-width:100%}.match h3{font-size:34px;line-height:1.05}.match button{background:#fff8f5;color:#1b2255;font-weight:700}
+.tech{background:var(--panel);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;height:690px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}.tabs button{flex:none;padding:0 12px;font-weight:600;color:var(--soft);border-radius:0}.tabs [aria-selected=true]{color:var(--red);box-shadow:inset 0 -3px var(--red)}
+#pane{overflow-y:auto}#pane h3{font-size:22px;line-height:1.15;margin-bottom:4px}#pane>p{color:var(--soft);margin-bottom:14px;max-width:60ch}
+.w{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 18px;margin-bottom:14px}.w label{font-weight:600;font-size:15px}
+.r{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.r b:last-child{text-align:end;font-size:19px}
+.bar{display:flex;height:20px;background:var(--tint);border-radius:4px;overflow:hidden}.bar i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-bottom:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px}
+.l{border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}.l div{display:flex;flex-wrap:wrap;gap:4px 10px}.l .ok{font-weight:700}.l .bad{color:var(--red);font-weight:700}.l span:last-child{margin-inline-start:auto;color:var(--soft)}
+#pane table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:18px}#pane td,#pane th{text-align:start;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+#pane pre{background:var(--tint);padding:14px;border-radius:10px;margin:0 0 16px;line-height:1.5}
+.btn{background:var(--indigo);color:#fff;padding:0 18px;font-weight:700;margin-bottom:12px}
+</style>
+<header><div class="wrap"><h1>Pehle Aap</h1><p>A dating app where a match opens with one question. You see their answer only after you give yours. Swipe on the phone and watch the system work beside it.</p><p class="note">Working prototype. The name is a working title, and the profiles are fictional samples.</p></div></header>
+<main class="wrap stage">
+<section class="phone" aria-label="App"><div class="screen"><div class="top"><span id="ttl">Pehle Aap</span><button id="reset">Reset demo</button></div><div class="view" id="view"></div><nav class="nav" id="nav"></nav></div></section>
+<section class="tech" aria-label="Under the hood"><div class="tabs" id="tabs" role="tablist"></div><div id="pane" role="tabpanel" tabindex="0"></div></section>
+</main>
+
+<style>
+.plan{background:var(--indigo);color:#fff;padding-block:clamp(36px,5vw,64px)}.plan p{max-width:62ch;color:#dcd6ee;margin-top:8px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:26px 0;margin-top:30px}
+.flow div{border-top:5px solid #ff7565;padding:16px 18px 0 0;position:relative}.flow div::before{content:"";position:absolute;top:-12px;left:0;width:19px;height:19px;border-radius:50%;background:#fff8f5;border:5px solid #ff7565;box-sizing:border-box}
+.flow b{font-size:20px;display:block;line-height:1.2}.flow span{color:#dcd6ee;font-size:15px;display:block;margin-top:4px}
+.state{padding-block:clamp(36px,5vw,64px)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 48px;margin-top:22px}.cols h3{font-size:22px}.cols ul{margin:8px 0 0;padding:0;list-style:none}.cols li{padding:8px 0;border-top:1px solid light-dark(#1b225533,#ffffff33)}
+</style>
+<section class="plan"><div class="wrap"><h2>How it would run in production</h2><p>A proposed design. None of these services exist yet; today the same rules run inside this page.</p><div class="flow">
+<div><b>Mobile app</b><span>One Flutter codebase for Android and iOS</span></div><div><b>API gateway</b><span>Phone OTP login, rate limits, request checks</span></div><div><b>Services</b><span>Feed, swipes and threads, moderation</span></div><div><b>Data</b><span>PostgreSQL with PostGIS for distance, Redis for ready-made feeds</span></div><div><b>Delivery</b><span>WebSockets for chat, FCM and APNs for push</span></div></div></div></section>
+<section class="state"><div class="wrap"><h2>What works, and what is next</h2><div class="cols">
+<div><h3>Working in this prototype</h3><ul><li>Ranking on distance, interests, intent and activity</li><li>Two-way filters for age, gender and distance</li><li>Mutual matching, undo and block</li><li>Question-first chat lock</li><li>Contact detail check in messages</li></ul></div>
+<div><h3>Not built yet</h3><ul><li>Accounts, login and a hosted server</li><li>Real people, photos and live replies</li><li>Selfie and age verification</li><li>Reporting queue and human moderation</li><li>Data consent and account deletion</li></ul></div></div></div></section>
+
+<script>
+// Pehle Aap prototype engine: matching, threads and safety rules behind a small in-page API.
+// No framework and no network. The same file runs in the browser and in Node.
+(function (root) {
+  const HOUR = 3600e3;
+  const QUESTIONS = [
+    'What is a small thing you would defend in any argument?',
+    'Which place in your city do you take people you actually like?',
+    'What did you change your mind about this year?',
+    'What does a good Sunday sound like?'
+  ];
+  const DEFAULTS = {
+    weights: { distance: 25, interests: 35, intent: 25, activity: 15 },
+    filters: { gender: 'man', show: 'everyone', minAge: 24, maxAge: 36, maxKm: 15 }
+  };
+
+  // id, name, age, gender, seeks, area, lat, lng, intent, hours since active, likes demo user, interests, line, answer
+  const SEED = [
+    ['u01', 'Meher', 28, 'woman', 'everyone', 'C-Scheme', 26.9124, 75.8010, 'relationship', 2, 1, ['old films', 'pottery', 'filter coffee', 'long drives'], 'I restore old radios. Two of them even work.', 'That reheated poha is better poha.'],
+    ['u02', 'Kabir', 31, 'man', 'everyone', 'Bani Park', 26.9290, 75.7950, 'relationship', 5, 1, ['motorcycles', 'street food', 'photography', 'maps'], 'Will detour 40 km for a good kachori.', 'Paper maps. You remember roads you had to read.'],
+    ['u03', 'Ananya', 27, 'woman', 'men', 'Malviya Nagar', 26.8530, 75.8050, 'relationship', 1, 0, ['kathak', 'podcasts', 'old films', 'street food'], 'Dancer by evening, tax analyst by regret.', 'Arriving early is a form of affection.'],
+    ['u04', 'Zoya', 30, 'woman', 'everyone', 'Raja Park', 26.8980, 75.8290, 'open', 20, 1, ['photography', 'long drives', 'poetry', 'trekking'], 'I have opinions about window seats.', 'Handwritten lists beat every app.'],
+    ['u05', 'Ishaan', 29, 'man', 'men', 'Civil Lines', 26.9060, 75.7840, 'relationship', 8, 1, ['theatre', 'filter coffee', 'poetry', 'running'], 'Stage manager. Calm in every crisis but mine.', 'The interval is the best part of a play.'],
+    ['u06', 'Tara', 33, 'woman', 'men', 'Amer', 26.9855, 75.8513, 'relationship', 30, 1, ['trekking', 'birding', 'photography', 'long drives'], 'Up before the fort opens, asleep by ten.', 'Silence on a drive is not awkward.'],
+    ['u07', 'Rhea', 25, 'woman', 'everyone', 'Jagatpura', 26.8230, 75.8640, 'friends', 3, 0, ['board games', 'podcasts', 'street food', 'running'], 'New in the city, very competitive at Ludo.', 'House rules are the real rules.'],
+    ['u08', 'Dev', 34, 'man', 'women', 'Vaishali Nagar', 26.9110, 75.7430, 'relationship', 12, 0, ['cooking', 'cricket', 'old films', 'maps'], 'I cook like I am feeding a wedding.', 'More ghee.'],
+    ['u09', 'Naina', 29, 'woman', 'men', 'Mansarovar', 26.8500, 75.7600, 'open', 6, 1, ['pottery', 'motorcycles', 'poetry', 'street food'], 'Learning to ride. The bike is winning.', 'Chai needs ginger. This is settled.'],
+    ['u10', 'Farhan', 28, 'man', 'everyone', 'Tonk Road', 26.8700, 75.7950, 'friends', 48, 0, ['cricket', 'podcasts', 'cooking', 'theatre'], 'I narrate matches nobody asked about.', 'Test cricket is a mood, not a format.'],
+    ['u11', 'Leela', 35, 'woman', 'everyone', 'Jhotwara', 26.9400, 75.7400, 'relationship', 4, 1, ['birding', 'filter coffee', 'kathak', 'running'], 'I know nine bird calls and use them at parties.', 'You can judge a cafe by its water glasses.'],
+    ['u12', 'Arjun', 38, 'man', 'everyone', 'Pratap Nagar', 26.8000, 75.8200, 'open', 90, 0, ['long drives', 'trekking', 'cooking', 'maps'], 'Weekend cook, weekday architect.', 'Every home needs one bad chair.']
+  ];
+
+  function haversineKm(a, b) {
+    const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+
+  function jaccard(a, b) {
+    const shared = a.filter(x => b.includes(x)).length;
+    const all = new Set([...a, ...b]).size;
+    return all ? shared / all : 0;
+  }
+
+  function scoreCandidate(me, them, weights, maxKm, now) {
+    const km = haversineKm(me, them);
+    const parts = {
+      distance: Math.max(0, 1 - km / maxKm),
+      interests: Math.min(1, jaccard(me.interests, them.interests) * 2),
+      intent: me.intent === them.intent ? 1 : them.intent === 'open' ? 0.6 : 0.2,
+      activity: Math.exp(-(now - them.lastActive) / (48 * HOUR))
+    };
+    const total = Object.values(weights).reduce((s, w) => s + w, 0) || 1;
+    let score = 0;
+    for (const k in parts) score += parts[k] * weights[k] / total;
+    return { km, parts, score: Math.round(score * 100) };
+  }
+
+  function seeks(person, gender) {
+    return person.seeks === 'everyone' || person.seeks === (gender === 'man' ? 'men' : 'women');
+  }
+
+  function findContactDetails(text) {
+    if (/(?:\d[\s().-]*){10,}/.test(text)) return 'phone number';
+    if (/https?:\/\/|www\.|\b\w+\.(com|in|me|link)\b/i.test(text)) return 'link';
+    if (/\b[\w.-]+@[\w.-]+\b/.test(text)) return 'email or UPI ID';
+    return null;
+  }
+
+  function createEngine(saved, clock) {
+    const now = clock || (() => Date.now());
+    const db = saved || {
+      settings: JSON.parse(JSON.stringify(DEFAULTS)),
+      me: { id: 'me', name: 'Demo user', age: 29, lat: 26.9050, lng: 75.7950, intent: 'relationship', interests: ['photography', 'motorcycles', 'street food', 'old films', 'long drives'] },
+      users: SEED.map(s => ({ id: s[0], name: s[1], age: s[2], gender: s[3], seeks: s[4], area: s[5], lat: s[6], lng: s[7], intent: s[8], lastActive: now() - s[9] * HOUR, interests: s[11], line: s[12], answer: s[13] })),
+      swipes: SEED.filter(s => s[10]).map(s => ({ from: s[0], to: 'me', action: 'like', at: now() - HOUR })),
+      threads: [], messages: [], blocks: []
+    };
+    const log = [];
+
+    function feed() {
+      const f = db.settings.filters;
+      const seen = new Set(db.swipes.filter(s => s.from === 'me').map(s => s.to).concat(db.blocks.map(b => b.user)));
+      return db.users
+        .filter(u => !seen.has(u.id) && u.age >= f.minAge && u.age <= f.maxAge && seeks(u, f.gender)
+          && (f.show === 'everyone' || u.gender === (f.show === 'men' ? 'man' : 'woman')))
+        .map(u => ({ user: u, ...scoreCandidate(db.me, u, db.settings.weights, f.maxKm, now()) }))
+        .filter(c => c.km <= f.maxKm)
+        .sort((a, b) => b.score - a.score || a.user.id.localeCompare(b.user.id));
+    }
+
+    const routes = [
+      ['GET', /^\/v1\/feed$/, () => {
+        const list = feed();
+        return [200, { count: list.length, top: list[0] ? { id: list[0].user.id, score: list[0].score } : null }];
+      }],
+      ['POST', /^\/v1\/swipes$/, (m, b) => {
+        if (!db.users.some(u => u.id === b.to)) return [404, { error: 'user_not_found' }];
+        if (!['like', 'pass'].includes(b.action)) return [400, { error: 'bad_action' }];
+        if (db.swipes.some(s => s.from === 'me' && s.to === b.to)) return [409, { error: 'already_swiped' }];
+        db.swipes.push({ from: 'me', to: b.to, action: b.action, at: now() });
+        const mutual = b.action === 'like' && db.swipes.some(s => s.from === b.to && s.to === 'me' && s.action === 'like');
+        if (!mutual) return [201, { matched: false }];
+        const t = { id: 't' + String(db.threads.length + 1).padStart(2, '0'), user: b.to, question: QUESTIONS[db.threads.length % QUESTIONS.length], myAnswer: null, at: now() };
+        db.threads.push(t);
+        return [201, { matched: true, thread: t.id }];
+      }],
+      ['DELETE', /^\/v1\/swipes\/last$/, () => {
+        const i = db.swipes.map(s => s.from).lastIndexOf('me');
+        if (i < 0) return [404, { error: 'nothing_to_undo' }];
+        if (db.threads.some(t => t.user === db.swipes[i].to)) return [409, { error: 'already_matched' }];
+        return [200, { restored: db.swipes.splice(i, 1)[0].to }];
+      }],
+      ['POST', /^\/v1\/threads\/(\w+)\/answer$/, (m, b) => {
+        const t = db.threads.find(x => x.id === m[1]);
+        if (!t) return [404, { error: 'thread_not_found' }];
+        const text = String(b.text || '').trim();
+        if (!text) return [400, { error: 'empty_answer' }];
+        if (t.myAnswer) return [409, { error: 'already_answered' }];
+        t.myAnswer = text.slice(0, 200);
+        return [200, { chat: 'open' }];
+      }],
+      ['POST', /^\/v1\/threads\/(\w+)\/messages$/, (m, b) => {
+        const t = db.threads.find(x => x.id === m[1]);
+        if (!t) return [404, { error: 'thread_not_found' }];
+        if (!t.myAnswer) return [403, { error: 'answer_first' }];
+        const text = String(b.text || '').trim();
+        if (!text) return [400, { error: 'empty_message' }];
+        const found = findContactDetails(text);
+        if (found) return [422, { error: 'contact_details', found }];
+        db.messages.push({ thread: t.id, from: 'me', text: text.slice(0, 500), at: now() });
+        return [201, { sent: true }];
+      }],
+      ['POST', /^\/v1\/blocks$/, (m, b) => {
+        if (!db.users.some(u => u.id === b.user)) return [404, { error: 'user_not_found' }];
+        db.blocks.push({ user: b.user, at: now() });
+        const gone = db.threads.filter(t => t.user === b.user).map(t => t.id);
+        db.threads = db.threads.filter(t => t.user !== b.user);
+        db.messages = db.messages.filter(x => !gone.includes(x.thread));
+        return [201, { blocked: b.user }];
+      }],
+      ['PATCH', /^\/v1\/settings$/, (m, b) => {
+        for (const g of ['weights', 'filters']) for (const k in b[g] || {}) if (k in db.settings[g]) db.settings[g][k] = b[g][k];
+        return [200, { eligible: feed().length }];
+      }]
+    ];
+
+    function request(method, path, body = {}) {
+      const t0 = performance.now();
+      let status = 404, out = { error: 'no_route' };
+      for (const [verb, re, run] of routes) {
+        const m = verb === method && path.match(re);
+        if (m) { [status, out] = run(m, body); break; }
+      }
+      const entry = { method, path, body, status, out, ms: performance.now() - t0, at: now() };
+      log.unshift(entry);
+      if (log.length > 60) log.pop();
+      return { status, body: out };
+    }
+    return { db, log, feed, request };
+  }
+
+  const TESTS = [
+    ['Distance: C-Scheme to Amer is 8 to 11 km', () => { const d = haversineKm({ lat: 26.9124, lng: 75.8010 }, { lat: 26.9855, lng: 75.8513 }); return d > 8 && d < 11; }],
+    ['Feed is sorted by score, highest first', () => { const f = createEngine().feed(); return f.length > 2 && f.every((c, i) => !i || f[i - 1].score >= c.score); }],
+    ['Feed respects who each person is looking for', () => { const e = createEngine(); return e.feed().every(c => c.user.seeks !== 'women') && e.feed().every(c => c.user.id !== 'u08'); }],
+    ['Feed respects age and distance limits', () => { const e = createEngine(); e.request('PATCH', '/v1/settings', { filters: { maxAge: 30, maxKm: 6 } }); return e.feed().length > 0 && e.feed().every(c => c.user.age <= 30 && c.km <= 6); }],
+    ['A mutual like opens a thread', () => { const e = createEngine(); return e.request('POST', '/v1/swipes', { to: 'u01', action: 'like' }).body.matched && e.db.threads.length === 1; }],
+    ['A one-sided like does not', () => { const e = createEngine(); return !e.request('POST', '/v1/swipes', { to: 'u03', action: 'like' }).body.matched && !e.db.threads.length; }],
+    ['Swiping the same person twice returns 409', () => { const e = createEngine(); e.request('POST', '/v1/swipes', { to: 'u03', action: 'pass' }); return e.request('POST', '/v1/swipes', { to: 'u03', action: 'like' }).status === 409; }],
+    ['Chat stays locked until the question is answered', () => { const e = createEngine(); e.request('POST', '/v1/swipes', { to: 'u01', action: 'like' }); const a = e.request('POST', '/v1/threads/t01/messages', { text: 'hi' }).status; e.request('POST', '/v1/threads/t01/answer', { text: 'Chai' }); return a === 403 && e.request('POST', '/v1/threads/t01/messages', { text: 'hi' }).status === 201; }],
+    ['Phone numbers, links and UPI IDs are stopped', () => ['call 98765 43210', 'see www.example.com', 'pay me at name@upi'].every(findContactDetails) && !findContactDetails('Meet at 5.30 on 12 March?')],
+    ['Blocking removes the person and their thread', () => { const e = createEngine(); e.request('POST', '/v1/swipes', { to: 'u01', action: 'like' }); e.request('POST', '/v1/blocks', { user: 'u01' }); return !e.db.threads.length && e.feed().every(c => c.user.id !== 'u01'); }]
+  ];
+  function runTests() {
+    return TESTS.map(([name, fn]) => {
+      const t0 = performance.now(); let ok = false, err = '';
+      try { ok = !!fn(); } catch (e) { err = e.message; }
+      return { name, ok, err, ms: performance.now() - t0 };
+    });
+  }
+
+  const api = { createEngine, runTests, haversineKm, jaccard, scoreCandidate, findContactDetails };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PehleAap = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='dhaaga-demo-1';
+const start=(hot={})=>{
+let saved=hot.db;if(!saved)try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+let E=PehleAap.createEngine(saved),tab=hot.tab||'Discover',pane=hot.pane||'Ranking',open=hot.open||null,toast='',match=null,tests=null,draft=hot.draft||'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(E.db))}catch{}};
+const COL={distance:'#3f6fd1',interests:'#c9281f',intent:'#e58a9a',activity:'#7a63b8'};
+const U=id=>E.db.users.find(u=>u.id===id);
+const LOOK={u01:['#e9a29b','#8d5638','#1c1420','bob','#1f7a80'],u02:['#6f9bc9','#a86c45','#18131a','crop','#c9281f'],u03:['#f0b9a0','#9c6240','#20121a','bun','#6b2f7d'],u04:['#8fa6d6','#b57b52','#3a1d18','long','#f4c9c4'],u05:['#d7a3b4','#7d4a30','#141018','curl','#2b4a9b'],u06:['#e8b58a','#a56a45','#2a1a1c','long','#c9281f'],u07:['#9cc3cf','#b88058','#1d1418','bun','#e58a9a'],u08:['#c7a0c9','#8a5436','#17131a','crop','#fff8f5'],u09:['#efa7a0','#94593a','#1b1218','curl','#232c6b'],u10:['#89aecb','#a56b48','#1a141a','crop','#7a63b8'],u11:['#e3b0a4','#8b5236','#5b5560','bob','#c9281f'],u12:['#a9a3d0','#99603f','#3b353f','crop','#1f7a80']};
+const face=(id)=>{const[b,s,h,t,c]=LOOK[id],m=U(id).gender==='man';
+const back={long:`<path d="M88 150C80 60 220 60 212 150C214 220 236 250 226 300H74C64 250 86 220 88 150Z" fill="${h}"/>`,bob:`<path d="M84 160C74 60 226 60 216 160C220 200 218 222 208 232H92C82 222 80 200 84 160Z" fill="${h}"/>`,bun:`<circle cx="150" cy="62" r="30" fill="${h}"/><ellipse cx="150" cy="135" rx="62" ry="66" fill="${h}"/>`,curl:[[96,130],[104,98],[130,78],[162,74],[192,92],[206,126],[92,160],[210,158]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="25" fill="${h}"/>`).join(''),crop:`<path d="M92 150C84 62 216 62 208 150Z" fill="${h}"/>`}[t];
+return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="300" fill="${b}"/><circle cx="222" cy="86" r="92" fill="#fff" opacity=".22"/><path d="M0 300V150Q0 108 36 96Q72 108 72 150V300Z" fill="#fff" opacity=".18"/>${back}<path d="M126 200H174V250H126Z" fill="${s}"/><path d="M126 214Q150 236 174 214V226Q150 246 126 226Z" fill="#000" opacity=".2"/><path d="M42 300C46 254 92 240 126 236Q150 262 174 236C208 240 254 254 258 300Z" fill="${c}"/><path d="M174 236C208 240 254 254 258 300H196Z" fill="#000" opacity=".13"/><path d="M100 146C100 92 200 92 200 146C200 196 176 220 150 220C124 220 100 196 100 146Z" fill="${s}"/>${m?`<path d="M103 166C106 206 130 224 150 224C170 224 194 206 197 166C186 184 172 180 150 180C128 180 114 184 103 166Z" fill="${h}" opacity=".85"/>`:''}<path d="M98 146C96 88 204 88 202 146C186 134 176 112 164 106C146 126 116 124 98 146Z" fill="${h}"/><g fill="none" stroke="#1c1420" stroke-width="4" stroke-linecap="round"><path d="M118 150Q127 143 136 150M164 150Q173 143 182 150"/><path d="M150 154Q143 170 152 172" stroke-width="3" opacity=".5"/><path d="M134 ${m?192:190}Q150 ${m?204:206} 166 ${m?192:190}" stroke="${m?'#f0b9a0':'#7d1a1f'}"/></g></svg>`};
+const call=(m,p,b)=>{const r=E.request(m,p,b);save();return r};
+
+function app(){
+ const f=E.feed(),me=E.db.me,v=$('view');
+ $('ttl').textContent=open?U(E.db.threads.find(t=>t.id===open).user).name:tab==='Discover'?'Pehle Aap':tab;
+ $('nav').innerHTML=['Discover','Threads','Filters'].map(t=>`<button data-t="${t}" aria-current="${t===tab}">${t}${t==='Threads'&&E.db.threads.length?' '+E.db.threads.length:''}</button>`).join('');
+ if(match){const u=U(match.user);v.innerHTML=`<div class="match"><svg class="k" viewBox="0 0 250 110" aria-hidden="true"><path d="M30 10H130a18 18 0 0 1 18 18V52a18 18 0 0 1-18 18H62L40 90V70H30A18 18 0 0 1 12 52V28A18 18 0 0 1 30 10Z" fill="#f4c9c4"/><path d="M120 34H220a18 18 0 0 1 18 18V76a18 18 0 0 1-18 18H210V110L188 94H120a18 18 0 0 1-18-18V52a18 18 0 0 1 18-18Z" fill="#232c6b"/></svg><h3>You and ${esc(u.name)} like each other</h3><p>One question stands between you and the chat.</p><button id="go">See the question</button><button id="later">Keep looking</button></div>`;
+  $('go').onclick=()=>{open=match.id;match=null;tab='Threads';draw()};$('later').onclick=()=>{match=null;draw()};return}
+ if(tab==='Discover'){
+  const c=f[0],undo=E.db.swipes.some(s=>s.from==='me');
+  if(!c){v.innerHTML=`<div class="empty"><h3>That is everyone nearby</h3><p>Widen your filters or undo your last pass.</p><button class="fill" id="wide">Open filters</button>${undo?'<button id="un">Undo</button>':''}<p class="toast">${toast}</p></div>`;$('wide').onclick=()=>{tab='Filters';draw()};if(undo)$('un').onclick=undoIt;return}
+  const u=c.user;
+  v.innerHTML=`<div class="card" id="card">${face(u.id)}<span class="score">${c.score}% fit</span><div class="info"><h3>${esc(u.name)}, ${u.age}</h3><div>${esc(u.area)}, ${c.km.toFixed(1)} km away</div><div>${esc(u.line)}</div><div class="chips">${u.interests.map(i=>`<span class="${me.interests.includes(i)?'hit':''}">${esc(i)}</span>`).join('')}</div></div></div><div class="act"><button id="no">Pass</button><button id="un" ${undo?'':'disabled'}>Undo</button><button class="like" id="yes">Like</button></div>${toast?`<p class="toast">${toast}</p>`:''}`;
+  $('no').onclick=()=>swipe(u.id,'pass');$('yes').onclick=()=>swipe(u.id,'like');$('un').onclick=undoIt;
+  const k=$('card');let x0=null,dx=0;
+  k.onpointerdown=e=>{x0=e.clientX;dx=0;k.setPointerCapture(e.pointerId)};
+  k.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;k.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`};
+  k.onpointerup=()=>{x0=null;if(Math.abs(dx)>90)swipe(u.id,dx>0?'like':'pass');else k.style.transform=''};
+  k.onpointercancel=()=>{x0=null;k.style.transform=''};
+ }else if(tab==='Threads'&&!open){
+  v.innerHTML=E.db.threads.length?E.db.threads.map(t=>`<button class="row" data-o="${t.id}">${face(t.user)}<span><b>${esc(U(t.user).name)}</b><small>${t.myAnswer?'Chat is open':'Waiting for your answer'}</small></span></button>`).join(''):`<div class="empty"><h3>No threads yet</h3><p>When a like is mutual, the thread shows up here.</p></div>`;
+ }else if(tab==='Threads'){
+  const t=E.db.threads.find(t=>t.id===open),u=U(t.user),ms=E.db.messages.filter(m=>m.thread===open);
+  v.innerHTML=`<button id="back">Back to threads</button><div class="q">${esc(t.question)}</div>${t.myAnswer?`<p class="b">${esc(u.answer)}</p><p class="b me">${esc(t.myAnswer)}</p>${ms.map(m=>`<p class="b me">${esc(m.text)}</p>`).join('')}`:`<p class="note" style="margin-top:12px">${esc(u.name)} has answered. Answer to read it.</p>`}<form id="fm"><input id="txt" autocomplete="off" maxlength="200" aria-label="${t.myAnswer?'Message':'Your answer'}" placeholder="${t.myAnswer?'Message':'Your answer'}"><button class="fill">${t.myAnswer?'Send':'Answer'}</button></form><p class="toast">${toast}</p><p class="note">${t.myAnswer?'Sample profiles do not reply. ':''}<button id="blk" style="text-decoration:underline">Block ${esc(u.name)}</button></p>`;
+  $('txt').value=draft;$('txt').oninput=e=>{draft=e.target.value};
+  $('back').onclick=()=>{open=null;draft='';draw()};
+  $('blk').onclick=()=>{call('POST','/v1/blocks',{user:u.id});open=null;draft='';draw()};
+  $('fm').onsubmit=e=>{e.preventDefault();const r=call('POST',`/v1/threads/${open}/${t.myAnswer?'messages':'answer'}`,{text:draft});if(r.status<300)draft='';else toast=r.status===422?`Not sent: this contains a ${r.body.found}. Keep contact details off the app for now.`:'Write something first.';draw();$('txt').focus()};
+ }else{
+  const s=E.db.settings.filters,sel=(k,l,o)=>`<label class="fld">${l}<select id="f-${k}" data-f="${k}">${o.map(x=>`<option${x===s[k]?' selected':''}>${x}</option>`).join('')}</select></label>`,rng=(k,l,a,b)=>`<label class="fld"><span>${l}: <span id="v-${k}">${s[k]}</span></span><input type="range" id="f-${k}" data-f="${k}" min="${a}" max="${b}" value="${s[k]}"></label>`;
+  v.innerHTML=sel('gender','I am a',['man','woman'])+sel('show','Show me',['everyone','women','men'])+rng('minAge','Youngest',18,40)+rng('maxAge','Oldest',24,60)+rng('maxKm','Distance in km',2,40)+`<p id="n"><b>${f.length}</b> people fit right now.</p>`;
+  v.querySelectorAll('[data-f]').forEach(i=>{i.oninput=()=>{const k=i.dataset.f,x=i.type==='range'?+i.value:i.value;if($('v-'+k))$('v-'+k).textContent=x;E.db.settings.filters[k]=x;$('n').innerHTML=`<b>${E.feed().length}</b> people fit right now.`;if(pane==='Ranking')tech()};i.onchange=()=>{const k=i.dataset.f;call('PATCH','/v1/settings',{filters:{[k]:E.db.settings.filters[k]}});tech()}});
+ }
+}
+function swipe(to,action){const r=call('POST','/v1/swipes',{to,action});call('GET','/v1/feed');if(r.body.matched)match=E.db.threads.find(t=>t.id===r.body.thread);draw()}
+function undoIt(){const r=call('DELETE','/v1/swipes/last');if(r.status===409)toast='You already matched. Block them from the thread instead.';draw()}
+
+const ago=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const tbl=(n,c,rows)=>`<h3>${n} <small class="note">${rows.length} rows</small></h3><div class="scroll"><table class="mono"><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${c.length}">Empty until you use the app</td></tr>`}</table></div>`;
+const ranks=()=>{const w=E.db.settings.weights,sum=Object.values(w).reduce((a,b)=>a+b,0)||1;return E.feed().map(c=>`<div class="r"><b>${esc(c.user.name)}</b><div class="bar">${Object.keys(w).map(k=>`<i style="width:${c.parts[k]*w[k]/sum*100}%;background:${COL[k]}" title="${k} ${(c.parts[k]*100).toFixed(0)}%"></i>`).join('')}</div><b>${c.score}</b></div>`).join('')||'<p>No one fits these filters.</p>'};
+const SQL=`CREATE TABLE users (
+  id          uuid PRIMARY KEY,
+  name        text NOT NULL,
+  born_on     date NOT NULL,
+  gender      text NOT NULL,
+  seeks       text NOT NULL,
+  intent      text NOT NULL,
+  home        geography(Point, 4326) NOT NULL,
+  last_active timestamptz NOT NULL
+);
+CREATE INDEX users_home ON users USING gist (home);
+
+CREATE TABLE swipes (
+  from_user uuid REFERENCES users,
+  to_user   uuid REFERENCES users,
+  action    text CHECK (action IN ('like','pass')),
+  at        timestamptz DEFAULT now(),
+  PRIMARY KEY (from_user, to_user)
+);
+
+CREATE TABLE threads (
+  id       uuid PRIMARY KEY,
+  user_a   uuid REFERENCES users,
+  user_b   uuid REFERENCES users,
+  question text NOT NULL,
+  answer_a text,
+  answer_b text,
+  CHECK (user_a < user_b),
+  UNIQUE (user_a, user_b)
+);`;
+function tech(){
+ $('tabs').innerHTML=['Ranking','API log','Database','Tests','Code'].map(t=>`<button role="tab" data-p="${t}" aria-selected="${t===pane}">${t}</button>`).join('');
+ const p=$('pane'),w=E.db.settings.weights,d=E.db;
+ if(pane==='Ranking'){
+  p.innerHTML=`<h3>Who comes next, and why</h3><p>Move a weight. The order here and on the phone changes with it.</p><div class="w">${Object.keys(w).map(k=>`<label>${k[0].toUpperCase()+k.slice(1)}: <span id="o-${k}">${w[k]}</span><input type="range" id="w-${k}" data-w="${k}" min="0" max="100" value="${w[k]}"></label>`).join('')}</div><div class="key">${Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${k}</span>`).join('')}</div><div id="rk">${ranks()}</div>`;
+  p.querySelectorAll('[data-w]').forEach(i=>{i.oninput=()=>{w[i.dataset.w]=+i.value;$('o-'+i.dataset.w).textContent=i.value;$('rk').innerHTML=ranks();if(!match&&!open&&tab==='Discover')app()};i.onchange=()=>call('PATCH','/v1/settings',{weights:{[i.dataset.w]:+i.value}})});
+ }else if(pane==='API log'){
+  p.innerHTML=`<h3>Every tap is a request</h3><p>These go to a small API inside this page. Times are measured here, with no network in between.</p>`+(E.log.map(l=>`<div class="l mono"><div><b>${l.method} ${esc(l.path)}</b><span class="${l.status<400?'ok':'bad'}">${l.status}</span><span>${l.ms.toFixed(2)} ms</span></div>${Object.keys(l.body).length?`<div>in ${esc(JSON.stringify(l.body))}</div>`:''}<div>out ${esc(JSON.stringify(l.out))}</div></div>`).join('')||'<p>Swipe on someone to see the first request.</p>');
+ }else if(pane==='Database'){
+  p.innerHTML=`<h3>Live tables</h3><p>Stored in this browser. Threads and messages fill up as you use the app.</p>`+tbl('swipes',['from','to','action','at'],d.swipes.slice().reverse().map(s=>[s.from,s.to,s.action,ago(s.at)]))+tbl('threads',['id','user','answered'],d.threads.map(t=>[t.id,t.user,t.myAnswer?'yes':'no']))+tbl('messages',['thread','from','text'],d.messages.map(m=>[m.thread,m.from,m.text.slice(0,40)]))+tbl('users',['id','name','age','lat','lng','intent'],d.users.map(u=>[u.id,u.name,u.age,u.lat,u.lng,u.intent]))+`<h3>Proposed PostgreSQL schema</h3><pre>${esc(SQL)}</pre>`;
+ }else if(pane==='Tests'){
+  tests=tests||PehleAap.runTests();const ok=tests.filter(t=>t.ok).length;
+  p.innerHTML=`<h3>${ok} of ${tests.length} tests pass</h3><p>Each one runs the real engine on a fresh copy of the sample data.</p><button class="btn" id="run">Run tests again</button>`+tests.map(t=>`<div class="l"><div><span class="${t.ok?'ok':'bad'}">${t.ok?'Pass':'Fail'}</span><span>${esc(t.name)}</span><span class="mono">${t.ms.toFixed(2)} ms</span></div></div>`).join('');
+  $('run').onclick=()=>{tests=null;tech();$('run').focus()};
+ }else p.innerHTML=`<h3>The code that is running</h3><p>Read straight from the loaded engine, so it always matches what the phone does.</p>`+['scoreCandidate','haversineKm','jaccard','findContactDetails'].map(k=>`<pre>${esc(PehleAap[k].toString().replace(/^ {2}/gm,''))}</pre>`).join('');
+}
+function draw(){app();toast='';tech()}
+$('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;open=match=null;draft='';draw()}};
+$('view').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){open=b.dataset.o;draw()}});
+$('tabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pane=b.dataset.p;tech();$('pane').scrollTop=0;$('tabs').querySelector('[aria-selected=true]').focus()}};
+$('reset').onclick=()=>{E=PehleAap.createEngine();tab='Discover';open=match=null;draft='';call('GET','/v1/feed');draw()};
+if(open&&!E.db.threads.some(t=>t.id===open))open=null;
+call('GET','/v1/feed');draw();
+window.claude?.hot?.snapshot?.(()=>({db:E.db,tab,pane,open,draft}));
+};
+const h=window.claude?.hot;h?.ready?h.ready(d=>start(d||{})):start(h?.data??{});
+}</script></body></html>
